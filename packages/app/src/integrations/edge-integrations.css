@@ -1,0 +1,34 @@
+/* @edgejs/integrations Tailwind wiring (fork-local, additive).
+ *
+ * 1) @source — the shared package ships TS/TSX source styled with utility
+ *    classes; point Tailwind's scanner at it so those classes compile.
+ * 2) @theme — opencode's tailwind theme wipes the default palette
+ *    (`--*: initial` / `--color-*: initial` in @opencode-ai/ui styles), so the
+ *    package's stock utilities would compile to nothing. Restore ONLY the
+ *    tokens its components use, with Tailwind v4 default values. Additive:
+ *    tokens only make utilities available; opencode's own theme is untouched.
+ */
+
+@source "../../../../../../../packages/edge-integrations/src";
+
+@theme {
+  --color-white: #fff;
+  --color-black: #000;
+  --color-neutral-100: oklch(97% 0 0);
+  --color-neutral-200: oklch(92.2% 0 0);
+  --color-neutral-300: oklch(87% 0 0);
+  --color-neutral-400: oklch(70.8% 0 0);
+  --color-neutral-500: oklch(55.6% 0 0);
+  --color-neutral-600: oklch(43.9% 0 0);
+  --color-neutral-700: oklch(37.1% 0 0);
+  --color-neutral-800: oklch(26.9% 0 0);
+  --color-neutral-900: oklch(20.5% 0 0);
+  --color-neutral-950: oklch(14.5% 0 0);
+  --color-emerald-400: oklch(76.5% 0.177 163.223);
+  --color-red-300: oklch(80.8% 0.114 19.571);
+  --color-red-400: oklch(70.4% 0.191 22.216);
+  --color-red-500: oklch(63.7% 0.237 25.331);
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+}

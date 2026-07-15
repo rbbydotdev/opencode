@@ -3,6 +3,7 @@
 import * as Sentry from "@sentry/solid"
 import { render } from "solid-js/web"
 import { AppBaseProviders, AppInterface } from "@/app"
+import { EdgeIntegrationsBar } from "@/integrations/edge-integrations"
 import { type Platform, PlatformProvider } from "@/context/platform"
 import { dict as en } from "@/i18n/en"
 import { dict as zh } from "@/i18n/zh"
@@ -166,16 +167,23 @@ if (root instanceof HTMLElement) {
   }
   render(
     () => (
-      <PlatformProvider value={platform}>
-        <AppBaseProviders>
-          <AppInterface
-            defaultServer={ServerConnection.Key.make(getDefaultUrl())}
-            canonicalLocalServer={ServerConnection.key(server)}
-            servers={[server]}
-            disableHealthCheck
-          />
-        </AppBaseProviders>
-      </PlatformProvider>
+      <>
+        {/* edgejs fork addition: integrations top bar; #root is flex-col h-dvh,
+            so the bar is shrink-0 and the app fills the remaining height. */}
+        <EdgeIntegrationsBar />
+        <div class="flex min-h-0 flex-1 flex-col">
+          <PlatformProvider value={platform}>
+            <AppBaseProviders>
+              <AppInterface
+                defaultServer={ServerConnection.Key.make(getDefaultUrl())}
+                canonicalLocalServer={ServerConnection.key(server)}
+                servers={[server]}
+                disableHealthCheck
+              />
+            </AppBaseProviders>
+          </PlatformProvider>
+        </div>
+      </>
     ),
     root,
   )
