@@ -2,6 +2,11 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
     "composite": true,
+    // edgejs fork addition: rootDir spans up to the repo root so the composite
+    // declaration emit for the out-of-tree @edgejs/integrations sources lands in
+    // outDir like everything else, instead of BESIDE those sources (stray
+    // src/**/*.d.ts used to leak into — and get committed to — that package).
+    "rootDir": "../../../../..",
     "target": "ESNext",
     "module": "ESNext",
     "skipLibCheck": true,
@@ -17,10 +22,18 @@
     "emitDeclarationOnly": true,
     "outDir": "node_modules/.ts-dist",
     "isolatedModules": true,
+    "allowImportingTsExtensions": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@edgejs/integrations": ["../../../../../packages/edge-integrations/src/index.ts"],
+      "@edgejs/integrations/solid": ["../../../../../packages/edge-integrations/src/solid/index.tsx"]
     }
   },
-  "include": ["src", "package.json"],
+  "include": [
+    "src",
+    "package.json",
+    "../../../../../packages/edge-integrations/src",
+    "../../../../../packages/edge-integrations/src/**/*.json"
+  ],
   "exclude": ["dist", "ts-dist"]
 }

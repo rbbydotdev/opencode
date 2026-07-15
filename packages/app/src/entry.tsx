@@ -3,6 +3,7 @@
 import * as Sentry from "@sentry/solid"
 import { render } from "solid-js/web"
 import { AppBaseProviders, AppInterface } from "@/app"
+import { EdgeIntegrationsBar } from "@/edge-integrations"
 import { type Platform, PlatformProvider } from "@/context/platform"
 import { dict as en } from "@/i18n/en"
 import { dict as zh } from "@/i18n/zh"
@@ -166,16 +167,25 @@ if (root instanceof HTMLElement) {
   }
   render(
     () => (
-      <PlatformProvider value={platform}>
-        <AppBaseProviders>
-          <AppInterface
-            defaultServer={ServerConnection.Key.make(getDefaultUrl())}
-            canonicalLocalServer={ServerConnection.key(server)}
-            servers={[server]}
-            disableHealthCheck
-          />
-        </AppBaseProviders>
-      </PlatformProvider>
+      // edgejs example: slim integrations top bar above the app root; the app
+      // fills the rest of #root (a flex column). overflow-hidden clips the
+      // app's own h-dvh splash/error screens instead of scrolling them under
+      // the bar.
+      <>
+        <EdgeIntegrationsBar />
+        <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <PlatformProvider value={platform}>
+            <AppBaseProviders>
+              <AppInterface
+                defaultServer={ServerConnection.Key.make(getDefaultUrl())}
+                canonicalLocalServer={ServerConnection.key(server)}
+                servers={[server]}
+                disableHealthCheck
+              />
+            </AppBaseProviders>
+          </PlatformProvider>
+        </div>
+      </>
     ),
     root,
   )
