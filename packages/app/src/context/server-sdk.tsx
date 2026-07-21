@@ -2,7 +2,7 @@ import type { Event } from "@opencode-ai/sdk/v2/client"
 import { createSimpleContext } from "@opencode-ai/ui/context"
 import { createGlobalEmitter } from "@solid-primitives/event-bus"
 import { makeEventListener } from "@solid-primitives/event-listener"
-import { type Accessor, batch, createMemo, onCleanup, onMount } from "solid-js"
+import { type Accessor, batch, createMemo, createRoot, onCleanup, onMount } from "solid-js"
 import { createSdkForServer } from "@/utils/server"
 import { useLanguage } from "./language"
 import { usePlatform } from "./platform"
@@ -286,8 +286,28 @@ export type ServerSDK = ServerSDKBase & {
 
 export function createServerSdkContext(server: ServerConnection.Any, scope: ServerScope): ServerSDK {
   const sdk = createServerSdkContextBase(server, scope)
+  // edge fix (fs-watch F6): a refcount-shared dir context must OWN its reactive
+  // lifetime. createRefCountMap runs `create` under the FIRST acquirer's owner,
+  // so createDirSdkContext's `serverSDK.event.on(directory, …)` subscription
+  // (registered with onCleanup) died as soon as that first component unmounted
+  // — while the context object stayed cached for every later acquirer. Result:
+  // session pages held a context whose upstream event feed was permanently
+  // detached (file.watcher.updated never reached the diff panes / file tree).
+  // Create each cached context under its own root; dispose only when the
+  // refcount map actually removes the entry (last holder released).
+  const dirCtxDisposers = new Map<string, () => void>()
   return Object.assign(sdk, {
-    ensureDirSdkContext: createRefCountMap((dir) => createDirSdkContext(dir, sdk)),
+    ensureDirSdkContext: createRefCountMap(
+      (dir) =>
+        createRoot((dispose) => {
+          dirCtxDisposers.set(dir, dispose)
+          return createDirSdkContext(dir, sdk)
+        }),
+      (dir) => {
+        dirCtxDisposers.get(dir)?.()
+        dirCtxDisposers.delete(dir)
+      },
+    ),
   })
 }
 
